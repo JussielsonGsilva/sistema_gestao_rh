@@ -1,0 +1,143 @@
+<?php
+
+require_once __DIR__ . "/../config/conexao.php";
+
+class ColaboradoresController {
+
+    public static function salvar() {
+        global $conexao;
+
+        // 1. Verificar se o email já existe
+        $sql = "SELECT id FROM colaboradores WHERE email = :email LIMIT 1";
+        $stmt = $conexao->prepare($sql);
+        $stmt->bindValue(":email", $_POST['email']);
+        $stmt->execute();
+
+        if ($stmt->fetch()) {
+            $_SESSION['mensagem'] = "Já existe um colaborador cadastrado com este e-mail!";
+            header("Location: ?page=colaboradores_cadastrar");
+            exit;
+        }
+
+        // 2. Inserir colaborador
+        $sql = "INSERT INTO colaboradores (nome, email, telefone, cargo_id, departamento_id, criado_em)
+                VALUES (:nome, :email, :telefone, :cargo_id, :departamento_id, NOW())";
+
+        $stmt = $conexao->prepare($sql);
+        $stmt->bindValue(":nome", $_POST['nome']);
+        $stmt->bindValue(":email", $_POST['email']);
+        $stmt->bindValue(":telefone", $_POST['telefone']);
+        $stmt->bindValue(":cargo_id", $_POST['cargo_id'] ?: null);
+        $stmt->bindValue(":departamento_id", $_POST['departamento_id'] ?: null);
+
+        if ($stmt->execute()) {
+            $_SESSION['mensagem'] = "Colaborador cadastrado com sucesso!";
+        } else {
+            $_SESSION['mensagem'] = "Erro ao cadastrar colaborador!";
+        }
+
+        header("Location: ?page=colaboradores_listar");
+        exit;
+    }
+
+    public static function listar() {
+        global $conexao;
+
+        $sql = "SELECT colaboradores.*, 
+                       cargos.nome AS cargo_nome,
+                       departamentos.nome AS departamento_nome
+                FROM colaboradores
+                LEFT JOIN cargos ON cargos.id = colaboradores.cargo_id
+                LEFT JOIN departamentos ON departamentos.id = colaboradores.departamento_id
+                ORDER BY colaboradores.id DESC";
+
+        $stmt = $conexao->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function excluir($id) {
+        global $conexao;
+
+        $sql = "DELETE FROM colaboradores WHERE id = :id";
+        $stmt = $conexao->prepare($sql);
+        $stmt->bindParam(":id", $id);
+
+        return $stmt->execute();
+    }
+
+    public static function buscarPorId($id) {
+        global $conexao;
+
+        $sql = "SELECT * FROM colaboradores WHERE id = :id";
+        $stmt = $conexao->prepare($sql);
+        $stmt->bindParam(":id", $id);
+        $stmt->execute();
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public static function atualizar($dados) {
+        global $conexao;
+
+        // Verificar se o email já existe em outro colaborador
+        $sql = "SELECT id FROM colaboradores WHERE email = :email AND id != :id LIMIT 1";
+        $stmt = $conexao->prepare($sql);
+        $stmt->bindValue(":email", $dados['email']);
+        $stmt->bindValue(":id", $dados['id']);
+        $stmt->execute();
+
+        if ($stmt->fetch()) {
+            $_SESSION['mensagem'] = "Já existe outro colaborador com este e-mail!";
+            header("Location: ?page=colaboradores_editar&id=" . $dados['id']);
+            exit;
+        }
+
+        // Atualizar colaborador
+        $sql = "UPDATE colaboradores 
+                SET nome = :nome, 
+                    email = :email, 
+                    telefone = :telefone,
+                    cargo_id = :cargo_id,
+                    departamento_id = :departamento_id
+                WHERE id = :id";
+
+        $stmt = $conexao->prepare($sql);
+
+        $stmt->bindParam(":id", $dados['id']);
+        $stmt->bindParam(":nome", $dados['nome']);
+        $stmt->bindParam(":email", $dados['email']);
+        $stmt->bindParam(":telefone", $dados['telefone']);
+        $stmt->bindValue(":cargo_id", $dados['cargo_id'] ?: null);
+        $stmt->bindValue(":departamento_id", $dados['departamento_id'] ?: null);
+
+        if ($stmt->execute()) {
+            $_SESSION['mensagem'] = "Colaborador atualizado com sucesso!";
+        } else {
+            $_SESSION['mensagem'] = "Erro ao atualizar colaborador!";
+        }
+
+        header("Location: ?page=colaboradores_listar");
+        exit;
+    }
+
+    public static function ultimoCadastro() {
+        global $conexao;
+
+        $sql = "SELECT colaboradores.*, 
+                       cargos.nome AS cargo_nome,
+                       departamentos.nome AS departamento_nome
+                FROM colaboradores
+                LEFT JOIN cargos ON cargos.id = colaboradores.cargo_id
+                LEFT JOIN departamentos ON departamentos.id = colaboradores.departamento_id
+                ORDER BY colaboradores.id DESC
+                LIMIT 3";
+
+        $stmt = $conexao->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+}
