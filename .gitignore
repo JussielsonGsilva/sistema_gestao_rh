@@ -1,0 +1,23 @@
+# Credenciais — nunca versionar. O .env.example documenta as chaves.
+.env
+
+# Arquivos de backup deixados por editores. Já apareceram em produção
+# servindo código-fonte como texto puro (ex.: conexao.php.bak).
+*.bak
+*.old
+*.orig
+*.save
+*.swp
+*.swo
+*~
+
+# Logs da aplicação
+/logs/
+*.log
+
+# Dependências do Composer (o projeto não usa, mas evita acidente futuro)
+/vendor/
+
+# Lixo de sistema operacional
+.DS_Store
+Thumbs.db
