@@ -14,7 +14,7 @@ class ColaboradoresController {
         $stmt->execute();
 
         if ($stmt->fetch()) {
-            $_SESSION['mensagem'] = "Já existe um colaborador cadastrado com este e-mail!";
+            definirMensagem("Já existe um colaborador cadastrado com este e-mail!", "erro");
             header("Location: ?page=colaboradores_cadastrar");
             exit;
         }
@@ -31,9 +31,9 @@ class ColaboradoresController {
         $stmt->bindValue(":departamento_id", $_POST['departamento_id'] ?: null);
 
         if ($stmt->execute()) {
-            $_SESSION['mensagem'] = "Colaborador cadastrado com sucesso!";
+            definirMensagem("Colaborador cadastrado com sucesso!", "sucesso");
         } else {
-            $_SESSION['mensagem'] = "Erro ao cadastrar colaborador!";
+            definirMensagem("Erro ao cadastrar colaborador!", "erro");
         }
 
         header("Location: ?page=colaboradores");
@@ -89,7 +89,7 @@ class ColaboradoresController {
         $stmt->execute();
 
         if ($stmt->fetch()) {
-            $_SESSION['mensagem'] = "Já existe outro colaborador com este e-mail!";
+            definirMensagem("Já existe outro colaborador com este e-mail!", "erro");
             header("Location: ?page=colaboradores_editar&id=" . $dados['id']);
             exit;
         }
@@ -113,9 +113,9 @@ class ColaboradoresController {
         $stmt->bindValue(":departamento_id", $dados['departamento_id'] ?: null);
 
         if ($stmt->execute()) {
-            $_SESSION['mensagem'] = "Colaborador atualizado com sucesso!";
+            definirMensagem("Colaborador atualizado com sucesso!", "sucesso");
         } else {
-            $_SESSION['mensagem'] = "Erro ao atualizar colaborador!";
+            definirMensagem("Erro ao atualizar colaborador!", "erro");
         }
 
         header("Location: ?page=colaboradores");

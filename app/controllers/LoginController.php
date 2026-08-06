@@ -47,7 +47,7 @@ class LoginController {
 
         // Mensagem única para e-mail inexistente e senha errada: informar
         // qual dos dois falhou entrega a lista de e-mails cadastrados.
-        $_SESSION['mensagem'] = "Usuário ou senha incorretos!";
+        definirMensagem("Usuário ou senha incorretos!", "erro");
         header("Location: ?page=login");
         exit;
     }

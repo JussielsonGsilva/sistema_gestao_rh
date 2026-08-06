@@ -12,15 +12,15 @@ require_once __DIR__ . "/../controllers/ColaboradoresController.php";
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
 if ($id === false || $id === null) {
-    $_SESSION['mensagem'] = "Colaborador inválido.";
+    definirMensagem("Colaborador inválido.", "erro");
     header("Location: ?page=colaboradores");
     exit;
 }
 
 if (ColaboradoresController::excluir($id)) {
-    $_SESSION['mensagem'] = "Colaborador excluído com sucesso!";
+    definirMensagem("Colaborador excluído com sucesso!", "sucesso");
 } else {
-    $_SESSION['mensagem'] = "Não foi possível excluir o colaborador.";
+    definirMensagem("Não foi possível excluir o colaborador.", "erro");
 }
 
 header("Location: ?page=colaboradores");

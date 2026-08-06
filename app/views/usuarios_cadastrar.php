@@ -1,22 +1,8 @@
 
-<!-- MENSAGEM CASO USUARIOJ JA CADASTRADO -->
-<?php if (!empty($_SESSION['mensagem'])): ?>
-    <div id="alerta-msg" style="
-        background: #ffdddd;
-        color: #a30000;
-        padding: 10px;
-        border-left: 4px solid #a30000;
-        margin-bottom: 15px;
-        border-radius: 5px;
-        transition: opacity 0.5s ease;
-    ">
-        <?php 
-            echo $_SESSION['mensagem']; 
-            unset($_SESSION['mensagem']); 
-        ?>
-    </div>
-<?php endif; ?>
-
+<?php
+// O bloco de mensagem que existia aqui foi removido: quem exibe agora e
+// o layout, com cor conforme o tipo e com escape.
+?>
 
 <h2>Cadastrar Usuário</h2>
 
