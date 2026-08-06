@@ -13,7 +13,7 @@ class UsuariosController {
 
         // 1. Verificar se as senhas batem
         if ($senha !== $confirmar) {
-            $_SESSION['mensagem'] = "As senhas não coincidem!";
+            definirMensagem("As senhas não coincidem!", "erro");
             header("Location: ?page=usuarios_cadastrar");
             exit;
         }
@@ -22,7 +22,7 @@ class UsuariosController {
         $regex = "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/";
 
         if (!preg_match($regex, $senha)) {
-            $_SESSION['mensagem'] = "A senha não atende aos requisitos mínimos!";
+            definirMensagem("A senha não atende aos requisitos mínimos!", "erro");
             header("Location: ?page=usuarios_cadastrar");
             exit;
         }
@@ -34,7 +34,7 @@ class UsuariosController {
         $stmt->execute();
 
         if ($stmt->fetch()) {
-            $_SESSION['mensagem'] = "Já existe um usuário cadastrado com este e-mail!";
+            definirMensagem("Já existe um usuário cadastrado com este e-mail!", "erro");
             header("Location: ?page=usuarios_cadastrar");
             exit;
         }
@@ -53,9 +53,9 @@ class UsuariosController {
             $stmt->bindParam(":senha", $senhaHash);
 
             if ($stmt->execute()) {
-                $_SESSION['mensagem'] = "Usuário cadastrado com sucesso!";
+                definirMensagem("Usuário cadastrado com sucesso!", "sucesso");
             } else {
-                $_SESSION['mensagem'] = "Erro ao cadastrar usuário!";
+                definirMensagem("Erro ao cadastrar usuário!", "erro");
             }
 
         } catch (PDOException $e) {
@@ -64,10 +64,12 @@ class UsuariosController {
             // genérico, que não ajuda quem está sondando o sistema.
             registrarLog('Falha ao cadastrar usuário: ' . $e->getMessage());
 
-            $_SESSION['mensagem'] = "Não foi possível cadastrar o usuário. Tente novamente.";
+            definirMensagem("Não foi possível cadastrar o usuário. Tente novamente.", "erro");
         }
 
-        header("Location: ?page=login");
+        // Volta para a home: quem cadastra agora já está autenticado,
+        // então mandar para a tela de login não faz mais sentido.
+        header("Location: ?page=home");
         exit;
     }
 }

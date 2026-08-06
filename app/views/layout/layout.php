@@ -1,29 +1,26 @@
 <?php
-require __DIR__ . "/header.php";
-require __DIR__ . "/menu.php";
+// Header e menu só aparecem para quem está autenticado. A tela de login
+// também passa por este layout e exibia o menu inteiro do sistema mais o
+// botão "Sair" para um visitante que ainda não entrou — os links não
+// levavam a lugar nenhum, já que toda rota interna exige sessão.
+$usuarioAutenticado = isset($_SESSION['usuario']);
+
+if ($usuarioAutenticado) {
+    require __DIR__ . "/header.php";
+    require __DIR__ . "/menu.php";
+} else {
+    // Sem menu lateral, mas o CSS continua sendo necessário
+    echo '<link rel="stylesheet" href="public/css/estilo.css">';
+}
 ?>
 
-<main style="margin-left:164px; padding:20px;">
+<main style="<?= $usuarioAutenticado ? 'margin-left:164px;' : 'max-width:420px; margin:40px auto;' ?> padding:20px;">
 
-    <?php if (isset($_SESSION['mensagem'])): ?>
-        <!-- A mensagem aparece no topo do conteúdo, e não depois do rodapé
-             como antes: uma confirmação exibida abaixo do footer passa
-             despercebida, ainda mais em telas com rolagem. -->
-        <div style="
-            background: #d4edda;
-            color: #155724;
-            padding: 10px 15px;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            border: 1px solid #c3e6cb;
-            font-weight: bold;
-        ">
-            <!-- Escapada: parte das mensagens carrega nome digitado pelo
-                 usuário, que sem escape vira HTML na página. -->
-            <?= htmlspecialchars($_SESSION['mensagem']) ?>
-        </div>
-        <?php unset($_SESSION['mensagem']); ?>
-    <?php endif; ?>
+    <?php
+    // No topo do conteúdo, e não depois do rodapé como antes: uma
+    // confirmação exibida abaixo do footer passa despercebida.
+    exibirMensagem();
+    ?>
 
     <?php require $viewPath; ?>
 </main>

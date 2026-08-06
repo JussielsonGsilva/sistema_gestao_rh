@@ -1,11 +1,9 @@
 <h2>Acesso ao Sistema</h2>
 
 <?php
-if (isset($_SESSION['mensagem'])) {
-    echo "<p id='mensagem' style='color: green; font-weight: bold;'>" . $_SESSION['mensagem'] . "</p>";
-    unset($_SESSION['mensagem']);
-}
-
+// O bloco de mensagem que existia aqui foi removido: o layout ja exibe
+// a mensagem pendente, com cor conforme o tipo. Este imprimia tudo em
+// verde, inclusive "Usuario ou senha incorretos!", e sem escape.
 ?>
 
 <form method="POST" action="?page=login_validar">
@@ -30,10 +28,12 @@ if (isset($_SESSION['mensagem'])) {
     }, 2000);
 </script>
 
-<!-- Link fora do formulário -->
-<div style="margin-top: 15px;">
-    <a href="?page=usuarios_cadastrar" 
-       style="font-weight: bold; color: #003366; text-decoration: none;">
-       Cadastro de Usuário
-    </a>
-</div>
+<!-- O link para o cadastro saiu daqui: a tela deixou de ser pública.
+     Sistema de RH é de uso interno, e novos acessos são criados por
+     quem já está autenticado. -->
+<p style="margin-top: 15px; color: #555;">
+    <small>
+        Sistema de uso interno. Novos acessos são criados por um usuário
+        já cadastrado.
+    </small>
+</p>

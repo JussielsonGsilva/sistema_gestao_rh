@@ -13,6 +13,7 @@
  */
 
 require_once __DIR__ . "/app/config/conexao.php";
+require_once __DIR__ . "/app/servicos/mensagens.php";
 
 date_default_timezone_set('America/Fortaleza');
 
@@ -47,8 +48,13 @@ if (!preg_match('/^[a-z0-9_]+$/', $page)) {
    CONTROLE DE ACESSO
    ============================================================ */
 
-// Rotas acessíveis sem estar autenticado
-$rotasPublicas = ['login', 'login_validar', 'usuarios_cadastrar', 'usuarios_salvar'];
+// Rotas acessíveis sem estar autenticado.
+//
+// usuarios_cadastrar e usuarios_salvar saíram desta lista: qualquer
+// visitante criava uma conta e entrava vendo todos os colaboradores da
+// empresa, com nome, e-mail, telefone, cargo e departamento. A tela
+// continua existindo, mas agora só para quem já está autenticado.
+$rotasPublicas = ['login', 'login_validar'];
 
 if (!isset($_SESSION['usuario']) && !in_array($page, $rotasPublicas, true)) {
     header("Location: ?page=login");

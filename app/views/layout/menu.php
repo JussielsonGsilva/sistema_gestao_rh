@@ -5,5 +5,9 @@
             <li><a href="?page=colaboradores">Colaboradores</a></li>
             <li><a href="?page=cargos">Cargos</a></li>
             <li><a href="?page=departamentos">Departamentos</a></li>
+
+            <!-- O cadastro de usuários deixou de ser público e passou a
+                 ser acessível pelo menu, por quem já está autenticado. -->
+            <li><a href="?page=usuarios_cadastrar">Novo usuário</a></li>
         </ul>
 </aside>
