@@ -1,14 +1,16 @@
 <?php
+
+/**
+ * Rota de ação: atualiza um colaborador e volta para a listagem.
+ */
+
 require_once __DIR__ . "/../controllers/ColaboradoresController.php";
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $resultado = ColaboradoresController::atualizar($_POST);
-
-    if ($resultado) {
-        echo "<h2>Colaborador atualizado com sucesso!</h2>";
-    } else {
-        echo "<h2>Erro ao atualizar colaborador.</h2>";
-    }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header("Location: ?page=colaboradores");
+    exit;
 }
 
-echo "<br><a href='?page=colaboradores'>Voltar</a>";
+// O controller já grava a mensagem de sessão e redireciona
+ColaboradoresController::atualizar($_POST);
+exit;

@@ -1,14 +1,19 @@
 <?php
+
+/**
+ * Rota de ação: grava um novo colaborador e volta para a listagem.
+ *
+ * Não imprime HTML. A resposta ao usuário vai pela mensagem de sessão,
+ * exibida na tela de destino — mesmo padrão das demais ações do sistema.
+ */
+
 require_once __DIR__ . "/../controllers/ColaboradoresController.php";
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $resultado = ColaboradoresController::salvar($_POST);
-
-    if ($resultado) {
-        echo "<h2>Colaborador cadastrado com sucesso!</h2>";
-        echo "<a href='?page=colaboradores'>Voltar</a>";
-    } else {
-        echo "<h2>Erro ao cadastrar colaborador.</h2>";
-        echo "<a href='?page=colaboradores'>Voltar</a>";
-    }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header("Location: ?page=colaboradores");
+    exit;
 }
+
+// O controller já grava a mensagem de sessão e redireciona
+ColaboradoresController::salvar();
+exit;

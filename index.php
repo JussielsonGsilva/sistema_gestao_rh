@@ -1,35 +1,69 @@
 <?php
+
+/**
+ * Ponto de entrada e roteador do sistema.
+ *
+ * Nenhuma saída pode ser emitida neste arquivo antes do carregamento das
+ * views: as rotas de ação terminam em header("Location: ..."), e o PHP
+ * recusa qualquer cabeçalho depois que o primeiro byte do corpo foi
+ * enviado. A versão anterior imprimia a tag <link> do CSS logo no início,
+ * o que fazia login e cadastros dependerem de output_buffering estar
+ * ligado no servidor — com o buffer desligado, nem o login funcionava.
+ * O CSS passou a ser carregado em app/views/layout/header.php.
+ */
+
+require_once __DIR__ . "/app/config/conexao.php";
+
+date_default_timezone_set('America/Fortaleza');
+
 session_start();
 
 /* ============================================================
-   🔐 VERIFICAÇÃO DE LOGIN
+   VALIDAÇÃO DA ROTA
    ============================================================ */
-/* ============================================================
-   🔐 Vamos permitir o cadastro sem está logado
-   ============================================================ */
+
 $page = $_GET['page'] ?? 'home';
 
-if (
-    !isset($_SESSION['usuario']) &&
-    $page !== 'login' &&
-    $page !== 'login_validar' &&
-    $page !== 'usuarios_cadastrar' &&
-    $page !== 'usuarios_salvar'
-) {
+// Só letras minúsculas, números e sublinhado. Sem isso, o valor da URL
+// entrava direto na montagem do caminho do arquivo, e ?page=../config/conexao
+// escapava da pasta de views para executar outro arquivo do projeto.
+if (!preg_match('/^[a-z0-9_]+$/', $page)) {
+    $page = '404';
+}
+
+/* ============================================================
+   CONTROLE DE ACESSO
+   ============================================================ */
+
+// Rotas acessíveis sem estar autenticado
+$rotasPublicas = ['login', 'login_validar', 'usuarios_cadastrar', 'usuarios_salvar'];
+
+if (!isset($_SESSION['usuario']) && !in_array($page, $rotasPublicas, true)) {
     header("Location: ?page=login");
     exit;
 }
-?>
-
-<link rel="stylesheet" href="public/css/estilo.css">
-
-<?php
-require_once __DIR__ . "/app/config/conexao.php";
-date_default_timezone_set('America/Fortaleza');
 
 /* ============================================================
-   🔄 ROTAS ESPECIAIS (ANTES DAS VIEWS)
+   ROTAS DE AÇÃO
+
+   Gravam, alteram ou apagam dados e terminam redirecionando. Rodam
+   antes do layout justamente porque o layout já imprimiria HTML.
    ============================================================ */
+
+$rotasDeAcao = [
+    'login_validar',
+    'logout',
+    'usuarios_salvar',
+    'cargos_salvar',
+    'cargos_atualizar',
+    'cargos_excluir_confirmar',
+    'departamentos_salvar',
+    'departamentos_atualizar',
+    'departamentos_excluir',
+    'colaboradores_salvar',
+    'colaboradores_atualizar',
+    'colaboradores_excluir',
+];
 
 if ($page === 'login_validar') {
     require_once __DIR__ . "/app/controllers/LoginController.php";
@@ -49,13 +83,28 @@ if ($page === 'usuarios_salvar') {
     exit;
 }
 
+if (in_array($page, $rotasDeAcao, true)) {
+    $caminhoAcao = __DIR__ . "/app/views/{$page}.php";
+
+    if (file_exists($caminhoAcao)) {
+        require $caminhoAcao;
+        exit;
+    }
+}
+
 /* ============================================================
-   📄 CARREGAMENTO DE VIEWS
+   ROTAS DE EXIBIÇÃO
    ============================================================ */
+
 $viewPath = __DIR__ . "/app/views/{$page}.php";
 $layout   = __DIR__ . "/app/views/layout/layout.php";
 
-if (!file_exists($viewPath)) {
+// Segunda barreira, além da validação do nome: o arquivo resolvido tem
+// de estar mesmo dentro da pasta de views.
+$pastaViews = realpath(__DIR__ . "/app/views");
+$caminhoReal = realpath($viewPath);
+
+if ($caminhoReal === false || !str_starts_with($caminhoReal, $pastaViews . DIRECTORY_SEPARATOR)) {
     $viewPath = __DIR__ . "/app/views/404.php";
 }
 
