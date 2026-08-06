@@ -1,160 +1,240 @@
 # Sistema de Gestão de RH
 
-Projeto desenvolvido para portfólio, utilizando HTML, CSS, JavaScript e PHP.
+Sistema de gestão de Recursos Humanos em **PHP puro** e **MySQL**, com módulos de
+Colaboradores, Cargos e Departamentos.
 
-Este sistema tem como objetivo gerenciar informações de colaboradores, cargos, departamentos, ponto, férias e outros módulos essenciais de Recursos Humanos.
-
-## Estrutura do Projeto
-app
-├── config
-│    └── conexao.php
-├── controllers
-│    ├── ColaboradoresController.php
-│    └── CargosController.php
-├── views
-│    ├── home.php
-│    ├── 404.php
-│    ├── layout
-│    │     └── layout.php
-│    ├── colaboradores.php
-│    ├── colaboradores_cadastrar.php
-│    ├── colaboradores_editar.php
-│    ├── colaboradores_excluir.php
-│    ├── colaboradores_salvar.php
-│    ├── colaboradores_atualizar.php
-│    ├── cargos.php
-│    ├── cargos_cadastrar.php
-│    ├── cargos_editar.php
-│    ├── cargos_excluir.php
-│    ├── cargos_salvar.php
-│    └── cargos_atualizar.php
-index.php
-
+Sem framework e sem Composer: apenas PHP, PDO e CSS próprio.
 
 ---
 
-## 🚦 Roteamento
+## Funcionalidades
 
-O arquivo `index.php` controla todas as rotas do sistema:
+### Autenticação
 
-```php
-$page = $_GET['page'] ?? 'home';
-$viewPath = __DIR__ . "/app/views/{$page}.php";
+- Login com senha protegida por `password_hash()` / `password_verify()`
+- Exigência de senha forte no cadastro: mínimo de 8 caracteres, com maiúscula,
+  minúscula, número e símbolo
+- Sessão renovada a cada login (`session_regenerate_id`), com cookie `HttpOnly` e
+  `SameSite=Lax`
+- Sistema de **uso interno**: não há cadastro público. Novos acessos são criados
+  por quem já está autenticado ou pelo script de linha de comando
 
-if (!file_exists($viewPath)) {
-    $viewPath = __DIR__ . "/app/views/404.php";
-}
+### Módulo de Colaboradores
 
-require $layout;
+- Cadastro com nome, e-mail, telefone, cargo e departamento
+- E-mail único, garantido no banco e verificado antes de gravar
+- Listagem completa com cargo e departamento
+- Edição e exclusão
 
+### Módulo de Cargos
 
-🧠 Banco de Dados
-Tabela: colaboradores
-CREATE TABLE colaboradores (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
-    email VARCHAR(120) NOT NULL,
-    telefone VARCHAR(20),
-    criado_em DATETIME DEFAULT CURRENT_TIMESTAMP
-);
+- Cadastro com nome e descrição
+- Edição e exclusão, com tela de confirmação
+- Cargo com colaboradores vinculados não pode ser excluído, para não apagar em
+  silêncio a informação de qual cargo essas pessoas ocupavam
 
-Tabela: cargos
-CREATE TABLE cargos (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
-    descricao TEXT,
-    criado_em DATETIME DEFAULT CURRENT_TIMESTAMP
-);
+### Módulo de Departamentos
 
-👥 Módulo de Colaboradores
-Funcionalidades:
-Listar colaboradores
+- Cadastro com nome e descrição
+- Edição e exclusão, com a mesma proteção de vínculo dos cargos
 
-Cadastrar novo colaborador
+### Home
 
-Editar colaborador
+- Total de colaboradores, de cargos e de departamentos
+- Quantidade de cadastros incompletos (sem cargo ou sem departamento definido)
+- Data e hora do último cadastro
+- Últimos três colaboradores cadastrados
+- Acessos rápidos aos módulos
 
-Excluir colaborador
+---
 
-Exibir últimos cadastrados na Home
+## Requisitos
 
-Controller:
-ColaboradoresController.php contém:
+| Item | Versão |
+|---|---|
+| PHP | 8.1 ou superior, com extensão `pdo_mysql` |
+| MySQL | 5.7 ou superior (testado no 8.0) |
+| Servidor web | Apache, Nginx ou o servidor embutido do PHP |
 
-listar()
+---
 
-salvar()
+## Instalação
 
-buscarPorId()
+### 1. Clonar o repositório
 
-atualizar()
+```bash
+git clone https://github.com/JussielsonGsilva/sistema_gestao_rh.git
+cd sistema_gestao_rh
+```
 
-excluir()
+### 2. Criar o banco e o usuário do MySQL
 
-ultimoCadastro()
+Gere uma senha aleatória — não invente uma:
 
-🧱 Módulo de Cargos
-Funcionalidades:
-Listar cargos
+```bash
+openssl rand -base64 24
+```
 
-Cadastrar cargo
+Entre no MySQL como administrador e crie o banco e o usuário, trocando
+`SENHA_GERADA` pelo valor do comando acima:
 
-Editar cargo
+```sql
+CREATE DATABASE sistema_gestao_rh CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'sistema_gestao_rh'@'localhost' IDENTIFIED BY 'SENHA_GERADA';
+GRANT ALL PRIVILEGES ON sistema_gestao_rh.* TO 'sistema_gestao_rh'@'localhost';
+FLUSH PRIVILEGES;
+```
 
-Excluir cargo
+### 3. Importar a estrutura das tabelas
 
-Controller:
-CargosController.php contém:
+```bash
+mysql -u sistema_gestao_rh -p sistema_gestao_rh < DATABASE.sql
+```
 
-listar()
+### 4. Configurar o arquivo `.env`
 
-salvar()
+```bash
+cp .env.example .env
+chmod 600 .env
+```
 
-buscarPorId()
+Preencha `DB_PASS` com a senha gerada no passo 2 e gere a chave da aplicação:
 
-atualizar()
+```bash
+openssl rand -hex 32
+```
 
-excluir()
+O `chmod 600` não é opcional: por padrão o arquivo nasce legível por qualquer
+usuário do sistema, e ele contém a senha do banco.
 
-🏠 Home (Dashboard)
-A Home exibe:
+### 5. Criar o primeiro usuário
 
-Total de colaboradores
+```bash
+php scripts/criar_usuario.php
+```
 
-Últimos colaboradores cadastrados
+A senha é digitada de forma oculta e nunca passa por argumento de linha de
+comando, que ficaria gravado no histórico do shell.
 
-Data/hora do último cadastro
+### 6. Subir o sistema
 
-Acessos rápidos
+Para testar localmente:
 
-Informações gerais do sistema
+```bash
+php -S localhost:8000
+```
 
+Acesse `http://localhost:8000`.
 
-⚙️ Como Executar o Projeto
-1. Clonar o repositório
-bash
-git clone https://github.com/SEU_USUARIO/sistema-gestao-rh.git
-2. Mover para o diretório do servidor
-Exemplo no LAMPP:
+---
 
-Código
-/opt/lampp/htdocs/sistema_gestao_rh
-3. Importar o banco de dados
-Crie um banco no MySQL
-crie as tabelas manualmente usando os comandos acima
+## Estrutura do projeto
 
-4. Configurar conexão
-Edite o arquivo:
+```
+sistema_gestao_rh/
+├── app/
+│   ├── config/
+│   │   ├── ambiente.php     Leitura do .env e log da aplicação
+│   │   └── conexao.php      Conexão PDO
+│   ├── controllers/
+│   │   ├── ColaboradoresController.php
+│   │   ├── CargosController.php
+│   │   ├── DepartamentosController.php
+│   │   ├── LoginController.php
+│   │   └── UsuariosController.php
+│   ├── servicos/
+│   │   ├── csrf.php         Token contra falsificação de requisição
+│   │   └── mensagens.php    Mensagens de retorno, por tipo
+│   └── views/
+│       ├── layout/          header, menu, footer e o layout que os monta
+│       ├── colaboradores*.php
+│       ├── cargos*.php
+│       ├── departamentos*.php
+│       ├── login.php, usuarios_cadastrar.php
+│       └── home.php, 404.php
+├── public/
+│   ├── css/estilo.css
+│   └── img/
+├── scripts/
+│   └── criar_usuario.php    Criação do primeiro usuário via CLI
+├── DATABASE.sql             Estrutura do banco (somente estrutura)
+├── .env.example
+└── index.php                Roteador
+```
 
-Código
-app/config/conexao.php
-5. Acessar no navegador
-Código
-http://localhost/sistema_gestao_rh
+### Roteamento
 
-📄 Licença
-Projeto livre para estudo, modificação e evolução.
+O `index.php` recebe a rota por `?page=` e separa dois tipos:
 
-✨ Autor
-Jussielson  
-Desenvolvedor em evolução, construindo projetos reais para portfólio.
+- **Rotas de ação** (`*_salvar`, `*_atualizar`, `*_excluir`, `login_validar`,
+  `logout`): gravam ou apagam dados, exigem POST com token CSRF e terminam
+  redirecionando. Rodam **antes** do layout, porque o layout já imprimiria HTML
+  e nenhum `header("Location: ...")` funcionaria depois disso.
+- **Rotas de exibição**: passam pelo layout, que monta header, menu e rodapé.
+
+O nome da rota só aceita `[a-z0-9_]`, e o arquivo resolvido precisa estar dentro
+da pasta de views. Sem essas duas barreiras, `?page=../config/conexao` escapava
+para executar outro arquivo do projeto.
+
+---
+
+## Segurança
+
+- **SQL:** todas as consultas usam prepared statements com parâmetros
+- **Senhas:** `password_hash()` com `PASSWORD_DEFAULT`; nunca em texto plano
+- **CSRF:** token de 32 bytes por sessão, validado no roteador para toda ação;
+  exclusões só por POST
+- **XSS:** toda saída vinda do banco passa por `htmlspecialchars()`
+- **Sessão:** ID renovado no login, cookie `HttpOnly` e `SameSite=Lax`, `Secure`
+  quando a conexão é HTTPS. A sessão guarda apenas id, nome e e-mail — não o
+  hash da senha
+- **Erros:** detalhes técnicos vão para `logs/aplicacao.log`; o usuário vê
+  mensagem genérica
+- **Credenciais:** ficam no `.env`, que não é versionado
+- **Integridade:** chaves estrangeiras impedem apagar cargo ou departamento que
+  ainda tem colaboradores vinculados
+
+### Limitações conhecidas
+
+- **Não há autenticação em dois fatores.** O acesso depende só de e-mail e senha.
+- **Não há níveis de permissão.** Qualquer usuário autenticado acessa todos os
+  módulos, inclusive o cadastro de novos usuários.
+- **A pasta `public/` não é a raiz do servidor.** Numa instalação em produção, o
+  ideal é apontar o `DocumentRoot` para uma pasta pública e manter `app/`,
+  `config/` e `scripts/` fora do alcance do navegador.
+
+---
+
+## Banco de dados
+
+| Tabela | Conteúdo |
+|---|---|
+| `usuarios` | Quem acessa o sistema (e-mail único, senha em hash) |
+| `colaboradores` | Funcionários, com vínculo opcional a cargo e departamento |
+| `cargos` | Funções exercidas pelos colaboradores |
+| `departamentos` | Áreas da empresa |
+
+O `DATABASE.sql` versionado contém **apenas estrutura** — nenhum dado e nenhum
+usuário administrador com senha embutida, que seria uma credencial padrão
+publicada junto com o código.
+
+---
+
+## Próximos passos
+
+Módulos que fazem sentido para um sistema de RH e ainda não existem:
+
+- **Controle de ponto** — marcação de entrada e saída, espelho mensal e total de
+  horas por colaborador
+- **Férias** — período aquisitivo, saldo de dias e fluxo de solicitação e
+  aprovação
+- **Níveis de permissão** — separar quem administra usuários de quem apenas
+  consulta colaboradores
+- **Histórico de cargo** — hoje o sistema guarda apenas o cargo atual; registrar
+  as mudanças permitiria acompanhar a evolução de cada colaborador
+
+---
+
+## Tecnologias
+
+PHP 8 · MySQL 8 · PDO · HTML5 / CSS3 / JavaScript
