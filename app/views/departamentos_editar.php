@@ -19,14 +19,15 @@ if (!$dep) {
 <h2>Editar Departamento</h2>
 
 <form method="POST" action="?page=departamentos_atualizar">
+    <?= campoTokenCsrf() ?>
 
     <input type="hidden" name="id" value="<?= $dep['id'] ?>">
 
     <label>Nome:</label><br>
-    <input type="text" name="nome" value="<?= $dep['nome'] ?>" required><br><br>
+    <input type="text" name="nome" value="<?= htmlspecialchars($dep['nome'] ?? '') ?>" required><br><br>
 
     <label>Descrição:</label><br>
-    <textarea name="descricao"><?= $dep['descricao'] ?></textarea><br><br>
+    <textarea name="descricao"><?= htmlspecialchars($dep['descricao'] ?? '') ?></textarea><br><br>
 
     <button type="submit">Salvar alterações</button>
 </form>

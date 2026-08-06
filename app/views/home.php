@@ -90,13 +90,13 @@ $incompletos   = ColaboradoresController::contarCadastrosIncompletos();
     <ul>
         <?php foreach ($ultimos as $colab): ?>
             <li>
-                <strong><?= $colab['nome'] ?></strong> — 
-                <?= $colab['email'] ?> — 
-                <?= $colab['telefone'] ?> — 
-                Cargo: <?= $colab['cargo_nome'] ?: '—' ?> —
+                <strong><?= htmlspecialchars($colab['nome'] ?? '') ?></strong> — 
+                <?= htmlspecialchars($colab['email'] ?? '') ?> — 
+                <?= htmlspecialchars($colab['telefone'] ?? '') ?> — 
+                Cargo: <?= htmlspecialchars($colab['cargo_nome'] ?? '') ?: '—' ?> —
                 
                 <!-- 🔥 ALTERAÇÃO AQUI: exibindo o departamento -->
-                Departamento: <?= $colab['departamento_nome'] ?: '—' ?>
+                Departamento: <?= htmlspecialchars($colab['departamento_nome'] ?? '') ?: '—' ?>
             </li>
         <?php endforeach; ?>
     </ul>

@@ -19,8 +19,8 @@ $cargos = CargosController::listar();
         <?php foreach ($cargos as $cargo): ?>
             <tr>
                 <td><?= $cargo['id'] ?></td>
-                <td><?= $cargo['nome'] ?></td>
-                <td><?= $cargo['descricao'] ?></td>
+                <td><?= htmlspecialchars($cargo['nome'] ?? '') ?></td>
+                <td><?= htmlspecialchars($cargo['descricao'] ?? '') ?></td>
                 <td>
                     <a href="?page=cargos_editar&id=<?= $cargo['id'] ?>">Editar</a> |
                     <a href="?page=cargos_excluir&id=<?= $cargo['id'] ?>">Excluir</a>

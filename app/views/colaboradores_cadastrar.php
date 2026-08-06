@@ -20,6 +20,7 @@
 
 
 <form method="POST" action="?page=colaboradores_salvar">
+    <?= campoTokenCsrf() ?>
     <label>Nome:</label><br>
     <input type="text" name="nome" required><br><br>
 
@@ -45,7 +46,7 @@
         <option value="">Selecione um cargo</option>
         <?php foreach ($cargos as $cargo): ?>
             <option value="<?= $cargo['id'] ?>">
-                <?= $cargo['nome'] ?>
+                <?= htmlspecialchars($cargo['nome'] ?? '') ?>
             </option>
         <?php endforeach; ?>
     </select>
@@ -58,7 +59,7 @@
 
         <?php foreach ($departamentos as $dep): ?>
             <option value="<?= $dep['id'] ?>">
-                <?= $dep['nome'] ?>
+                <?= htmlspecialchars($dep['nome'] ?? '') ?>
             </option>
         <?php endforeach; ?>
 

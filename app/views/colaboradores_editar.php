@@ -26,17 +26,18 @@ $departamentos = DepartamentosController::listar(); // 🔥 ALTERAÇÃO AQUI
 <h2>Editar Colaborador</h2>
 
 <form method="POST" action="?page=colaboradores_atualizar">
+    <?= campoTokenCsrf() ?>
     <input type="hidden" name="id" value="<?= $colab['id'] ?>">
 
     <label>Nome:</label><br>
-    <input type="text" name="nome" value="<?= $colab['nome'] ?>" required><br><br>
+    <input type="text" name="nome" value="<?= htmlspecialchars($colab['nome'] ?? '') ?>" required><br><br>
 
     <label>Email:</label><br>
-    <input type="email" name="email" value="<?= $colab['email'] ?>" required><br><br>
+    <input type="email" name="email" value="<?= htmlspecialchars($colab['email'] ?? '') ?>" required><br><br>
 
     <label>Telefone:</label><br>
     <input type="text" name="telefone" id="telefone" maxlength="15"
-           value="<?= $colab['telefone'] ?>" oninput="mascaraTelefone(this)">
+           value="<?= htmlspecialchars($colab['telefone'] ?? '') ?>" oninput="mascaraTelefone(this)">
     <br><br>
 
     <!-- CAMPO DE CARGO -->
@@ -47,7 +48,7 @@ $departamentos = DepartamentosController::listar(); // 🔥 ALTERAÇÃO AQUI
         <?php foreach ($cargos as $cargo): ?>
             <option value="<?= $cargo['id'] ?>"
                 <?= $cargo['id'] == $colab['cargo_id'] ? 'selected' : '' ?>>
-                <?= $cargo['nome'] ?>
+                <?= htmlspecialchars($cargo['nome'] ?? '') ?>
             </option>
         <?php endforeach; ?>
     </select>
@@ -61,7 +62,7 @@ $departamentos = DepartamentosController::listar(); // 🔥 ALTERAÇÃO AQUI
         <?php foreach ($departamentos as $dep): ?>
             <option value="<?= $dep['id'] ?>"
                 <?= $dep['id'] == $colab['departamento_id'] ? 'selected' : '' ?>>
-                <?= $dep['nome'] ?>
+                <?= htmlspecialchars($dep['nome'] ?? '') ?>
             </option>
         <?php endforeach; ?>
 

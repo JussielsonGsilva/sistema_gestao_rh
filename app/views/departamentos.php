@@ -21,15 +21,17 @@ $lista = DepartamentosController::listar();
     <?php foreach ($lista as $dep): ?>
         <tr>
             <td><?= $dep['id'] ?></td>
-            <td><?= $dep['nome'] ?></td>
-            <td><?= $dep['descricao'] ?></td>
+            <td><?= htmlspecialchars($dep['nome'] ?? '') ?></td>
+            <td><?= htmlspecialchars($dep['descricao'] ?? '') ?></td>
 
             <td>
                 <a href='?page=departamentos_editar&id=<?= $dep['id'] ?>'>Editar</a> |
-                <a href='?page=departamentos_excluir&id=<?= $dep['id'] ?>'
-                   onclick="return confirm('Tem certeza que deseja excluir o departamento <?= $dep['nome'] ?>?');">
-                   Excluir
-                </a>
+                <form method="POST" action="?page=departamentos_excluir" style="display:inline;"
+                      onsubmit="return confirm('Tem certeza que deseja excluir este departamento?');">
+                    <?= campoTokenCsrf() ?>
+                    <input type="hidden" name="id" value="<?= $dep['id'] ?>">
+                    <button type="submit">Excluir</button>
+                </form>
             </td>
         </tr>
     <?php endforeach; ?>
