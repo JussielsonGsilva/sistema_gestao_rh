@@ -59,4 +59,15 @@ class CargosController {
     $stmt->execute();
 }
 
+
+    /**
+     * Conta quantos registros existem em cargos.
+     *
+     * @return int Total de cargos
+     */
+    public static function contar() {
+        global $conexao;
+
+        return (int) $conexao->query("SELECT COUNT(*) FROM cargos")->fetchColumn();
+    }
 }

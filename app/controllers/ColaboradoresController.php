@@ -122,6 +122,45 @@ class ColaboradoresController {
         exit;
     }
 
+    /**
+     * Conta quantos colaboradores estão cadastrados.
+     *
+     * COUNT no banco em vez de count() sobre listar(): a home só precisa
+     * do número, e carregar todas as linhas para contá-las cresce junto
+     * com a tabela.
+     *
+     * @return int Total de colaboradores
+     */
+    public static function contar() {
+        global $conexao;
+
+        return (int) $conexao->query("SELECT COUNT(*) FROM colaboradores")->fetchColumn();
+    }
+
+    /**
+     * Conta colaboradores sem cargo ou sem departamento definido.
+     *
+     * São cadastros incompletos: o formulário permite deixar os dois
+     * campos em branco, e sem esse indicador ninguém percebe.
+     *
+     * @return array ['sem_cargo' => int, 'sem_departamento' => int]
+     */
+    public static function contarCadastrosIncompletos() {
+        global $conexao;
+
+        $resultado = $conexao->query("
+            SELECT
+                SUM(cargo_id IS NULL)        AS sem_cargo,
+                SUM(departamento_id IS NULL) AS sem_departamento
+            FROM colaboradores
+        ")->fetch(PDO::FETCH_ASSOC);
+
+        return [
+            'sem_cargo'        => (int) ($resultado['sem_cargo'] ?? 0),
+            'sem_departamento' => (int) ($resultado['sem_departamento'] ?? 0),
+        ];
+    }
+
     public static function ultimoCadastro() {
         global $conexao;
 

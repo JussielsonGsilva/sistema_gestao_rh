@@ -77,4 +77,15 @@ class DepartamentosController {
 
         return $stmt->execute();
     }
+
+    /**
+     * Conta quantos registros existem em departamentos.
+     *
+     * @return int Total de departamentos
+     */
+    public static function contar() {
+        global $conexao;
+
+        return (int) $conexao->query("SELECT COUNT(*) FROM departamentos")->fetchColumn();
+    }
 }

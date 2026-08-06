@@ -20,15 +20,18 @@
 
 <?php
 require_once __DIR__ . "/../controllers/ColaboradoresController.php";
+require_once __DIR__ . "/../controllers/CargosController.php";
+require_once __DIR__ . "/../controllers/DepartamentosController.php";
 
 /* ============================================
    Buscando os 3 últimos colaboradores
 =============================================== */
 $ultimos = ColaboradoresController::ultimoCadastro();
 
-/* Total de colaboradores */
-$lista = ColaboradoresController::listar();
-$total = count($lista);
+$total         = ColaboradoresController::contar();
+$totalCargos   = CargosController::contar();
+$totalDeptos   = DepartamentosController::contar();
+$incompletos   = ColaboradoresController::contarCadastrosIncompletos();
 ?>
 
 <!-- ============================
@@ -38,7 +41,23 @@ $total = count($lista);
 
 <ul>
     <li><strong>Total de colaboradores:</strong> <?= $total ?></li>
-    <li><strong>Colaboradores ativos:</strong> <?= $total ?></li>
+    <li><strong>Cargos cadastrados:</strong> <?= $totalCargos ?></li>
+    <li><strong>Departamentos cadastrados:</strong> <?= $totalDeptos ?></li>
+
+    <?php
+    // A linha "Colaboradores ativos" foi removida: exibia o mesmo número
+    // do total, porque o sistema não tem nenhum campo de situação. Um
+    // indicador que repete o de cima não informa nada e ainda dá a
+    // entender que existe um controle de ativo/inativo que não existe.
+    ?>
+
+    <?php if ($incompletos['sem_cargo'] > 0 || $incompletos['sem_departamento'] > 0): ?>
+        <li>
+            <strong>Cadastros incompletos:</strong>
+            <?= $incompletos['sem_cargo'] ?> sem cargo,
+            <?= $incompletos['sem_departamento'] ?> sem departamento
+        </li>
+    <?php endif; ?>
 
     <?php if (!empty($ultimos)): ?>
         <li><strong>Último cadastro:</strong>
