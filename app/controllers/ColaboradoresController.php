@@ -36,7 +36,7 @@ class ColaboradoresController {
             $_SESSION['mensagem'] = "Erro ao cadastrar colaborador!";
         }
 
-        header("Location: ?page=colaboradores_listar");
+        header("Location: ?page=colaboradores");
         exit;
     }
 
@@ -118,7 +118,7 @@ class ColaboradoresController {
             $_SESSION['mensagem'] = "Erro ao atualizar colaborador!";
         }
 
-        header("Location: ?page=colaboradores_listar");
+        header("Location: ?page=colaboradores");
         exit;
     }
 
