@@ -59,7 +59,12 @@ class UsuariosController {
             }
 
         } catch (PDOException $e) {
-            $_SESSION['mensagem'] = "Erro ao cadastrar usuário: " . $e->getMessage();
+            // A mensagem original do PDO carrega nome de tabela, de coluna
+            // e trecho da query. Ela vai para o log; o usuário vê um aviso
+            // genérico, que não ajuda quem está sondando o sistema.
+            registrarLog('Falha ao cadastrar usuário: ' . $e->getMessage());
+
+            $_SESSION['mensagem'] = "Não foi possível cadastrar o usuário. Tente novamente.";
         }
 
         header("Location: ?page=login");
