@@ -50,14 +50,21 @@ class CargosController {
     $stmt->execute();
     }
 
-    public static function excluir() {
-    global $conexao;
+    /**
+     * Exclui um cargo.
+     *
+     * @param  int  $id ID do cargo
+     * @return bool     true quando a exclusão foi executada
+     */
+    public static function excluir($id) {
+        global $conexao;
 
-    $sql = "DELETE FROM cargos WHERE id = :id";
-    $stmt = $conexao->prepare($sql);
-    $stmt->bindValue(":id", $_POST['id']);
-    $stmt->execute();
-}
+        $sql = "DELETE FROM cargos WHERE id = :id";
+        $stmt = $conexao->prepare($sql);
+        $stmt->bindValue(":id", $id);
+
+        return $stmt->execute();
+    }
 
 
     /**
