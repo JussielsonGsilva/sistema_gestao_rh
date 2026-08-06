@@ -16,6 +16,18 @@ require_once __DIR__ . "/app/config/conexao.php";
 
 date_default_timezone_set('America/Fortaleza');
 
+session_set_cookie_params([
+    // HttpOnly impede que JavaScript leia o cookie de sessão, o que
+    // limita o estrago de um XSS: o invasor não leva a sessão junto.
+    'httponly' => true,
+    // Lax barra o envio do cookie em requisições vindas de outro site,
+    // que é o vetor usado em CSRF.
+    'samesite' => 'Lax',
+    // Secure só quando a conexão é HTTPS: marcar em HTTP faria o
+    // navegador descartar o cookie e ninguém conseguiria entrar.
+    'secure'   => !empty($_SERVER['HTTPS']),
+]);
+
 session_start();
 
 /* ============================================================
