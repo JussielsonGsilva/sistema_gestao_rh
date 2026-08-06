@@ -13,13 +13,21 @@
 ">
     <h1 style="margin:0;">Sistema de Gestão de RH</h1>
 
-    <a href='?page=logout' style="
-        color:#ffcc00;
-        font-weight:bold;
-        text-decoration:none;
-        padding:6px 12px;
-        border-radius:4px;
-    ">
-        Sair
-    </a>
+    <!-- Formulário e não link: o logout é uma ação, e toda ação do
+         sistema passou a exigir POST com token. Como link, qualquer site
+         conseguiria derrubar a sessão do usuário com um <img src>. -->
+    <form method="POST" action="?page=logout" style="margin:0;">
+        <?= campoTokenCsrf() ?>
+        <button type="submit" style="
+            background:none;
+            border:none;
+            color:#ffcc00;
+            font-weight:bold;
+            cursor:pointer;
+            padding:6px 12px;
+            font-size:1em;
+        ">
+            Sair
+        </button>
+    </form>
 </header>

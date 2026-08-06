@@ -30,24 +30,32 @@ $lista = ColaboradoresController::listar();
     <?php foreach ($lista as $colab): ?>
         <tr>
             <td><?= $colab['id'] ?></td>
-            <td><?= $colab['nome'] ?></td>
-            <td><?= $colab['email'] ?></td>
-            <td><?= $colab['telefone'] ?></td>
+            <td><?= htmlspecialchars($colab['nome'] ?? '') ?></td>
+            <td><?= htmlspecialchars($colab['email'] ?? '') ?></td>
+            <td><?= htmlspecialchars($colab['telefone'] ?? '') ?></td>
 
             <!-- CARGO -->
-            <td><?= $colab['cargo_nome'] ?: '—' ?></td>
+            <td><?= htmlspecialchars($colab['cargo_nome'] ?? '') ?: '—' ?></td>
 
             <!-- 🔥 ALTERAÇÃO AQUI: exibir o nome do departamento -->
-            <td><?= $colab['departamento_nome'] ?: '—' ?></td>
+            <td><?= htmlspecialchars($colab['departamento_nome'] ?? '') ?: '—' ?></td>
             <!-- FIM DA ALTERAÇÃO -->
 
             <td>
                 <a href='?page=colaboradores_editar&id=<?= $colab['id'] ?>'>Editar</a> |
                 
-                <a href='?page=colaboradores_excluir&id=<?= $colab['id'] ?>'
-                   onclick="return confirm('Tem certeza que deseja excluir o colaborador <?= $colab['nome'] ?>? Esta ação não pode ser desfeita.');">
-                   Excluir
-                </a>
+                <!-- Formulário POST com token no lugar do link: um link de
+                     exclusão é disparado por <img src>, prefetch ou crawler.
+                     A confirmação também deixou de interpolar o nome do
+                     colaborador dentro do JavaScript — um apóstrofo em
+                     "O'Brien" quebrava a string e a pergunta nunca aparecia,
+                     de modo que o registro era excluído sem confirmação. -->
+                <form method="POST" action="?page=colaboradores_excluir" style="display:inline;"
+                      onsubmit="return confirm('Tem certeza que deseja excluir este colaborador? Esta ação não pode ser desfeita.');">
+                    <?= campoTokenCsrf() ?>
+                    <input type="hidden" name="id" value="<?= $colab['id'] ?>">
+                    <button type="submit">Excluir</button>
+                </form>
             </td>
         </tr>
     <?php endforeach; ?>

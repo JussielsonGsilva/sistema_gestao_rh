@@ -9,7 +9,7 @@
 
 require_once __DIR__ . "/../controllers/ColaboradoresController.php";
 
-$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+$id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
 
 if ($id === false || $id === null) {
     definirMensagem("Colaborador inválido.", "erro");

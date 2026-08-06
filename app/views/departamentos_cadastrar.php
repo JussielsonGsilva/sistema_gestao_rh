@@ -1,6 +1,7 @@
 <h2>Cadastrar Departamento</h2>
 
 <form method="POST" action="?page=departamentos_salvar">
+    <?= campoTokenCsrf() ?>
 
     <label>Nome:</label><br>
     <input type="text" name="nome" required><br><br>

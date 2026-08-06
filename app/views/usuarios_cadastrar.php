@@ -7,6 +7,7 @@
 <h2>Cadastrar Usuário</h2>
 
 <form method="POST" action="?page=usuarios_salvar">
+    <?= campoTokenCsrf() ?>
 
     <label>Nome:</label><br>
     <input type="text" name="nome" required><br><br>

@@ -14,6 +14,7 @@
 
 require_once __DIR__ . "/app/config/conexao.php";
 require_once __DIR__ . "/app/servicos/mensagens.php";
+require_once __DIR__ . "/app/servicos/csrf.php";
 
 date_default_timezone_set('America/Fortaleza');
 
@@ -82,6 +83,22 @@ $rotasDeAcao = [
     'colaboradores_atualizar',
     'colaboradores_excluir',
 ];
+
+// Toda rota de ação passa por aqui antes de tocar no banco. Validar num
+// ponto só evita o risco de esquecer a checagem em um arquivo novo.
+if (in_array($page, $rotasDeAcao, true)) {
+
+    // Ação por GET é o que torna o CSRF trivial: basta um <img src="...">
+    // numa página qualquer para o navegador da vítima disparar a
+    // requisição com o cookie de sessão junto.
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header("Location: ?page=home");
+        exit;
+    }
+
+    // Quem ainda não entrou volta para o login; o resto, para a home
+    exigirTokenCsrf($page === 'login_validar' ? '?page=login' : '?page=home');
+}
 
 if ($page === 'login_validar') {
     require_once __DIR__ . "/app/controllers/LoginController.php";

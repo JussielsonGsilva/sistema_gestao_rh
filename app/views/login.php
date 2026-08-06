@@ -7,6 +7,7 @@
 ?>
 
 <form method="POST" action="?page=login_validar">
+    <?= campoTokenCsrf() ?>
     <label>Email:</label><br>
     <input type="email" name="email" required><br><br>
 
